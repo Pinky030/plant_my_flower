@@ -11,9 +11,10 @@ struct StandLayout {
 
     static func fitting(in size: CGSize) -> StandLayout {
         let sideMargin: CGFloat = 34
-        let verticalMargin: CGFloat = 10
+        let verticalMargin: CGFloat = 12
         let width = min(max(size.width - sideMargin * 2, 260), 332)
-        let height = min(max(size.height - verticalMargin * 2, 420), 536)
+        // Fill more of the shelf than before, while leaving a clear gap above the tab bar.
+        let height = min(max(size.height - verticalMargin * 2, 420), 616)
         return StandLayout(width: width, height: height)
     }
 

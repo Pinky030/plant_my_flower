@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct CreateCountdownView: View {
     @EnvironmentObject private var store: AppStore
@@ -7,6 +8,7 @@ struct CreateCountdownView: View {
     @State private var name = ""
     @State private var reminders: [ReminderDraft] = [ReminderDraft()]
     @State private var endDate = Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
+    @State private var keyboardVisible = false
 
     private var minimumEndDate: Date {
         Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))
@@ -76,6 +78,7 @@ struct CreateCountdownView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .contentMargins(.bottom, 12, for: .scrollContent)
             .background(store.settings.backgroundColor.opacity(0.55))
             .navigationTitle(store.t("create.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -102,6 +105,36 @@ struct CreateCountdownView: View {
                 endDate = minimumEndDate
             }
         }
+        .presentationDetents(sheetDetents)
+        .presentationDragIndicator(.visible)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardVisible = false
+        }
+    }
+
+    /// Fit the sheet to the form so the end-date card does not sit above a tall empty band.
+    private var sheetDetents: Set<PresentationDetent> {
+        if keyboardVisible {
+            return [.large]
+        }
+        let fitted = fittedSheetHeight
+        if fitted >= 850 {
+            return [.large]
+        }
+        return [.height(fitted)]
+    }
+
+    private var fittedSheetHeight: CGFloat {
+        let reminderCount = reminders.count
+        let extraReminders = CGFloat(max(reminderCount - 1, 0)) * 94
+        let missingReminder: CGFloat = reminderCount == 0 ? -78 : 0
+        let fullNotice: CGFloat = store.canAddPlant ? 0 : 56
+        let cardBottom: CGFloat = 580 + extraReminders + missingReminder + fullNotice
+        let largeSheetTop: CGFloat = 48
+        return cardBottom - largeSheetTop + 28
     }
 }
 
