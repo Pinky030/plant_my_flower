@@ -39,7 +39,7 @@ final class AppStore: ObservableObject {
         plants.sorted { $0.endDate < $1.endDate }
     }
 
-    func addPlant(name: String, reminderMessage: String?, endDate: Date) -> Bool {
+    func addPlant(name: String, reminderMessages: [String], endDate: Date) -> Bool {
         guard canAddPlant else { return false }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
@@ -53,9 +53,12 @@ final class AppStore: ObservableObject {
 
         let used = Set(plants.map(\.hiddenSpeciesID))
         let speciesID = FlowerSpecies.randomSpeciesID(excluding: used)
+        let reminders = reminderMessages.compactMap {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        }
         let plant = CountdownPlant(
             name: trimmed,
-            reminderMessage: reminderMessage?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty,
+            reminderMessages: reminders,
             startDate: start,
             endDate: end,
             hiddenSpeciesID: speciesID
@@ -72,7 +75,10 @@ final class AppStore: ObservableObject {
         plants[index].lastWateredOn = Date()
         persistPlants()
 
-        if let message = plants[index].reminderMessage?.nilIfEmpty {
+        let reminders = plants[index].reminderMessages.compactMap {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        }
+        if let message = reminders.randomElement() {
             let chance = Double.random(in: Self.noteSlipChanceRange)
             if Double.random(in: 0...1) <= chance {
                 presentedNote = message
@@ -95,7 +101,7 @@ final class AppStore: ObservableObject {
             plantID: plant.id,
             flowerSpeciesID: plant.hiddenSpeciesID,
             countdownName: plant.name,
-            reminderMessage: plant.reminderMessage,
+            reminderMessages: plant.reminderMessages,
             bloomedOn: Date(),
             startDate: plant.startDate,
             endDate: plant.endDate

@@ -5,7 +5,7 @@ struct CreateCountdownView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var name = ""
-    @State private var reminder = ""
+    @State private var reminders: [ReminderDraft] = [ReminderDraft()]
     @State private var endDate = Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
 
     private var minimumEndDate: Date {
@@ -37,8 +37,28 @@ struct CreateCountdownView: View {
                 }
 
                 Section {
-                    TextField(store.t("create.reminder.placeholder"), text: $reminder, axis: .vertical)
-                        .lineLimit(3...6)
+                    ForEach($reminders) { $draft in
+                        HStack(alignment: .top, spacing: 10) {
+                            TextField(store.t("create.reminder.placeholder"), text: $draft.text, axis: .vertical)
+                                .lineLimit(3...6)
+                            Button {
+                                reminders.removeAll { $0.id == draft.id }
+                            } label: {
+                                Image(systemName: "minus.circle.fill")
+                                    .foregroundStyle(.red)
+                                    .font(.title3)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(store.t("create.reminder.delete"))
+                            .accessibilityIdentifier("create.reminder.delete")
+                        }
+                    }
+                    Button {
+                        reminders.append(ReminderDraft())
+                    } label: {
+                        Label(store.t("create.reminder.add"), systemImage: "plus.circle.fill")
+                    }
+                    .accessibilityIdentifier("create.reminder.add")
                 } header: {
                     Text(store.t("create.reminder"))
                 }
@@ -67,7 +87,7 @@ struct CreateCountdownView: View {
                     Button(store.t("create.plant")) {
                         let ok = store.addPlant(
                             name: name,
-                            reminderMessage: reminder,
+                            reminderMessages: reminders.map(\.text),
                             endDate: endDate
                         )
                         if ok { dismiss() }
@@ -82,5 +102,15 @@ struct CreateCountdownView: View {
                 endDate = minimumEndDate
             }
         }
+    }
+}
+
+private struct ReminderDraft: Identifiable {
+    let id: UUID
+    var text: String
+
+    init(id: UUID = UUID(), text: String = "") {
+        self.id = id
+        self.text = text
     }
 }

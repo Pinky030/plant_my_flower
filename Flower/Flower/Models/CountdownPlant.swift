@@ -3,7 +3,8 @@ import Foundation
 struct CountdownPlant: Identifiable, Codable, Hashable {
     let id: UUID
     var name: String
-    var reminderMessage: String?
+    /// Optional notes shown on a watering slip and saved in the journal.
+    var reminderMessages: [String]
     let startDate: Date
     let endDate: Date
     /// Assigned at creation but never shown until bloom / end day.
@@ -15,7 +16,7 @@ struct CountdownPlant: Identifiable, Codable, Hashable {
     init(
         id: UUID = UUID(),
         name: String,
-        reminderMessage: String? = nil,
+        reminderMessages: [String] = [],
         startDate: Date = Calendar.current.startOfDay(for: Date()),
         endDate: Date,
         hiddenSpeciesID: String,
@@ -25,13 +26,51 @@ struct CountdownPlant: Identifiable, Codable, Hashable {
     ) {
         self.id = id
         self.name = name
-        self.reminderMessage = reminderMessage
+        self.reminderMessages = reminderMessages
         self.startDate = Calendar.current.startOfDay(for: startDate)
         self.endDate = Calendar.current.startOfDay(for: endDate)
         self.hiddenSpeciesID = hiddenSpeciesID
         self.lastWateredOn = lastWateredOn
         self.isBloomed = isBloomed
         self.createdAt = createdAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, reminderMessages, reminderMessage
+        case startDate, endDate, hiddenSpeciesID, lastWateredOn, isBloomed, createdAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        if let messages = try container.decodeIfPresent([String].self, forKey: .reminderMessages) {
+            reminderMessages = messages
+        } else if let legacy = try container.decodeIfPresent(String.self, forKey: .reminderMessage),
+                  !legacy.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            reminderMessages = [legacy]
+        } else {
+            reminderMessages = []
+        }
+        startDate = try container.decode(Date.self, forKey: .startDate)
+        endDate = try container.decode(Date.self, forKey: .endDate)
+        hiddenSpeciesID = try container.decode(String.self, forKey: .hiddenSpeciesID)
+        lastWateredOn = try container.decodeIfPresent(Date.self, forKey: .lastWateredOn)
+        isBloomed = try container.decode(Bool.self, forKey: .isBloomed)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(reminderMessages, forKey: .reminderMessages)
+        try container.encode(startDate, forKey: .startDate)
+        try container.encode(endDate, forKey: .endDate)
+        try container.encode(hiddenSpeciesID, forKey: .hiddenSpeciesID)
+        try container.encodeIfPresent(lastWateredOn, forKey: .lastWateredOn)
+        try container.encode(isBloomed, forKey: .isBloomed)
+        try container.encode(createdAt, forKey: .createdAt)
     }
 
     var totalDays: Int {

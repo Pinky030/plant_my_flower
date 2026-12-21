@@ -19,11 +19,11 @@ Bundle ID: `com.pinky030.Flower`
 ## What’s included
 
 - **Shelf home** — up to 5 pots shown together on a centered front-facing A-frame stand, each with a name label; nearest end-date pot emphasized; tap for detail
-- **Create** — required name, optional reminder message, end date ≥ 1 day away
+- **Create** — required name, optional reminders with add and delete, end date ≥ 1 day away
 - **Growth** — calendar-based stages only; watering never speeds growth
-- **Watering** — once per day; if a reminder exists, ~50–65% chance to show a note slip
+- **Watering** — once per day; if any reminder exists, ~50–65% chance to show one of them on a note slip
 - **Reveal** — on end day only; species added to journal; pot clears
-- **Journal** — species, countdown name, reminder message
+- **Journal** — species, countdown name, reminder messages
 - **Settings** — background/text color presets; Traditional Chinese ↔ English
 - **Persistence** — `UserDefaults` + Codable (`PersistenceStore`)
 

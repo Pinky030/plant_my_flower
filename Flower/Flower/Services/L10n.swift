@@ -76,6 +76,14 @@ enum L10n {
             .traditionalChinese: "澆水時，偶爾會收到這張小紙條",
             .english: "Sometimes shown on a note slip when you water"
         ],
+        "create.reminder.add": [
+            .traditionalChinese: "新增提醒",
+            .english: "Add reminder"
+        ],
+        "create.reminder.delete": [
+            .traditionalChinese: "刪除提醒",
+            .english: "Delete reminder"
+        ],
         "create.end_date": [
             .traditionalChinese: "結束日",
             .english: "End date"

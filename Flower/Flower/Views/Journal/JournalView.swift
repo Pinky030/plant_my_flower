@@ -66,11 +66,13 @@ struct JournalView: View {
                     .font(.system(size: 15, design: .rounded))
                     .foregroundStyle(store.settings.textColor.opacity(0.75))
 
-                if let reminder = entry.reminderMessage, !reminder.isEmpty {
-                    Text("\(store.t("journal.reminder")): \(reminder)")
-                        .font(.system(size: 13, design: .rounded))
-                        .foregroundStyle(store.settings.textColor.opacity(0.55))
-                        .padding(.top, 2)
+                ForEach(Array(entry.reminderMessages.enumerated()), id: \.offset) { _, reminder in
+                    if !reminder.isEmpty {
+                        Text("\(store.t("journal.reminder")): \(reminder)")
+                            .font(.system(size: 13, design: .rounded))
+                            .foregroundStyle(store.settings.textColor.opacity(0.55))
+                            .padding(.top, 2)
+                    }
                 }
 
                 Text(entry.bloomedOn.formatted(date: .abbreviated, time: .omitted))
