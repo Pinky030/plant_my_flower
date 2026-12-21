@@ -42,7 +42,7 @@ struct CreateCountdownView: View {
                     ForEach($reminders) { $draft in
                         HStack(alignment: .top, spacing: 10) {
                             TextField(store.t("create.reminder.placeholder"), text: $draft.text, axis: .vertical)
-                                .lineLimit(3...6)
+                                .lineLimit(1...6)
                             Button {
                                 reminders.removeAll { $0.id == draft.id }
                             } label: {
@@ -64,7 +64,6 @@ struct CreateCountdownView: View {
                 } header: {
                     Text(store.t("create.reminder"))
                 }
-                .listSectionSpacing(8)
 
                 Section {
                     DatePicker(
@@ -130,10 +129,11 @@ struct CreateCountdownView: View {
 
     private var fittedSheetHeight: CGFloat {
         let reminderCount = reminders.count
-        let extraReminders = CGFloat(max(reminderCount - 1, 0)) * 94
-        let missingReminder: CGFloat = reminderCount == 0 ? -78 : 0
+        let extraReminders = CGFloat(max(reminderCount - 1, 0)) * 52
+        let missingReminder: CGFloat = reminderCount == 0 ? -46 : 0
         let fullNotice: CGFloat = store.canAddPlant ? 0 : 56
-        let cardBottom: CGFloat = 556 + extraReminders + missingReminder + fullNotice
+        // Shorter single-line reminder rows; keep the sheet fitted to the form.
+        let cardBottom: CGFloat = 508 + extraReminders + missingReminder + fullNotice
         let largeSheetTop: CGFloat = 48
         return cardBottom - largeSheetTop + 28
     }
