@@ -12,10 +12,7 @@ struct ShelfHomeView: View {
                 VStack(spacing: 0) {
                     header
                     if store.plants.isEmpty {
-                        ZStack {
-                            ShelfBackgroundView(showsEmptyBoards: true)
-                            emptyState
-                        }
+                        emptyStand
                     } else {
                         plantStand
                     }
@@ -62,75 +59,84 @@ struct ShelfHomeView: View {
         .padding(.bottom, 8)
     }
 
+    private var emptyStand: some View {
+        GeometryReader { geo in
+            let layout = StandLayout.fitting(in: CGSize(width: geo.size.width, height: geo.size.height - 118))
+
+            VStack(spacing: 10) {
+                emptyState
+                ShelfBackgroundView(layout: layout, showsEmptyBoards: true)
+                Spacer(minLength: 8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+    }
+
     private var emptyState: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            PlantArtView(stage: .seedling, size: 140)
-                .opacity(0.85)
+        VStack(spacing: 8) {
             Text(store.t("home.empty.title"))
-                .font(.custom("Georgia", size: 24))
+                .font(.custom("Georgia", size: 22))
                 .foregroundStyle(store.settings.textColor)
             Text(store.t("home.empty.subtitle"))
-                .font(.system(size: 15, design: .rounded))
+                .font(.system(size: 14, design: .rounded))
                 .foregroundStyle(store.settings.textColor.opacity(0.65))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
             Button(store.t("home.new")) {
                 showCreate = true
             }
-            .font(.system(size: 16, weight: .semibold, design: .rounded))
+            .font(.system(size: 15, weight: .semibold, design: .rounded))
             .foregroundStyle(store.settings.backgroundColor)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
             .background(Capsule().fill(store.settings.textColor))
-            .padding(.top, 8)
-            Spacer()
-            Spacer()
         }
+        .padding(.top, 4)
     }
 
-    /// All active pots, placed on a three-tier stand so every pot and label stays on screen.
+    /// Centered three-tier stand. Every pot and full name label stays on screen.
     private var plantStand: some View {
         GeometryReader { geo in
+            let layout = StandLayout.fitting(in: geo.size)
             let tiers = tieredPlants
             let nearestID = store.plantsByNearestEnd.first?.id
-            let tierHeight = geo.size.height / 3
 
             ZStack(alignment: .top) {
-                ShelfBackgroundView()
+                ShelfBackgroundView(layout: layout)
 
                 VStack(spacing: 0) {
                     ForEach(0..<3, id: \.self) { tier in
                         tierRow(
                             plants: tiers[tier],
                             nearestID: nearestID,
-                            width: geo.size.width,
-                            height: tierHeight
+                            layout: layout,
+                            tier: tier
                         )
                     }
                 }
+                .frame(width: layout.width, height: layout.height)
             }
+            .frame(width: layout.width, height: layout.height)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.bottom, 8)
         .frame(maxHeight: .infinity)
     }
 
     private func tierRow(
         plants: [CountdownPlant],
         nearestID: UUID?,
-        width: CGFloat,
-        height: CGFloat
+        layout: StandLayout,
+        tier: Int
     ) -> some View {
         let count = max(plants.count, 1)
-        let horizontalInset: CGFloat = 28
-        let spacing: CGFloat = 8
-        let available = width - horizontalInset * 2 - spacing * CGFloat(max(count - 1, 0))
-        let potWidth = min(available / CGFloat(count), 168)
-        // Keep the pot, board, and two-line label inside this shelf tier.
-        let artSize = min(104, max(70, (height - 86) / 1.35))
+        let spacing: CGFloat = 6
+        let shelfWidth = layout.shelfWidth(tier: tier)
+        let available = shelfWidth - 16 - spacing * CGFloat(max(count - 1, 0))
+        let potWidth = min(available / CGFloat(count), 148)
+        let artSize = min(68, max(52, (layout.tierHeight - layout.labelBand - 28) / 1.3))
 
         return VStack(spacing: 0) {
-            Spacer(minLength: 4)
+            Spacer(minLength: 2)
 
             HStack(alignment: .bottom, spacing: spacing) {
                 ForEach(plants) { plant in
@@ -148,17 +154,15 @@ struct ShelfHomeView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .bottom)
-            .padding(.horizontal, horizontalInset)
+            .frame(width: shelfWidth, alignment: .bottom)
 
-            ShelfBoardView()
-                .padding(.horizontal, 18)
-                .padding(.top, -4)
+            ShelfBoardView(width: shelfWidth)
+                .padding(.top, -3)
 
             HStack(alignment: .top, spacing: spacing) {
                 ForEach(plants) { plant in
                     NavigationLink(value: plant.id) {
-                        VStack(spacing: 2) {
+                        VStack(spacing: 1) {
                             PotView(
                                 plant: plant,
                                 daysLabel: daysLabel(for: plant),
@@ -179,10 +183,10 @@ struct ShelfHomeView: View {
                             .daysText
                         }
                         .frame(width: potWidth)
-                        .padding(.vertical, 2)
+                        .padding(.vertical, 1)
                         .background {
                             if plant.id == nearestID {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
                                     .fill(store.settings.textColor.opacity(0.06))
                             }
                         }
@@ -190,12 +194,10 @@ struct ShelfHomeView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
-            .padding(.horizontal, horizontalInset)
-            .padding(.top, 6)
+            .frame(width: shelfWidth, height: layout.labelBand, alignment: .top)
+            .padding(.top, 4)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .frame(height: height)
+        .frame(width: layout.width, height: layout.tierHeight, alignment: .bottom)
     }
 
     /// Nearest-end pots occupy the middle shelf; later pots fill the top, then the bottom.

@@ -18,7 +18,7 @@ Bundle ID: `com.pinky030.Flower`
 
 ## What’s included
 
-- **Shelf home** — up to 5 pots shown together on a three-tier stand, each with a name label; nearest end-date pot emphasized; tap for detail
+- **Shelf home** — up to 5 pots shown together on a centered three-tier stand, each with a name label; nearest end-date pot emphasized; tap for detail
 - **Create** — required name, optional reminder message, end date ≥ 1 day away
 - **Growth** — calendar-based stages only; watering never speeds growth
 - **Watering** — once per day; if a reminder exists, ~50–65% chance to show a note slip

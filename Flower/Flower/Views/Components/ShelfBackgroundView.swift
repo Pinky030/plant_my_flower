@@ -1,90 +1,127 @@
 import SwiftUI
 
-/// Side posts and wall wash for the three-tier plant stand.
-/// When `showsEmptyBoards` is true, the three shelf boards are drawn for the empty home state.
-struct ShelfBackgroundView: View {
-    var showsEmptyBoards: Bool = false
+/// Shared measurements for the centered A-frame stand.
+struct StandLayout {
+    var width: CGFloat
+    var height: CGFloat
+    var labelBand: CGFloat = 46
+    var boardHeight: CGFloat = 18
 
-    var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(0.28),
-                        Color.clear
-                    ],
-                    startPoint: .top,
-                    endPoint: .center
-                )
+    var tierHeight: CGFloat { height / 3 }
 
-                HStack {
-                    standPost
-                    Spacer()
-                    standPost
-                }
-                .padding(.horizontal, 28)
-                .padding(.top, 18)
-                .padding(.bottom, 6)
-
-                if showsEmptyBoards {
-                    VStack(spacing: 0) {
-                        ForEach(0..<3, id: \.self) { _ in
-                            Spacer()
-                            ShelfBoardView()
-                                .padding(.horizontal, 18)
-                                .padding(.bottom, 36)
-                        }
-                    }
-                }
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
-            .allowsHitTesting(false)
-        }
+    static func fitting(in size: CGSize) -> StandLayout {
+        let sideMargin: CGFloat = 34
+        let verticalMargin: CGFloat = 10
+        let width = min(max(size.width - sideMargin * 2, 260), 332)
+        let height = min(max(size.height - verticalMargin * 2, 420), 536)
+        return StandLayout(width: width, height: height)
     }
 
-    private var standPost: some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(0.96),
-                        Color(hex: "#E7E1D8")!.opacity(0.96)
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .frame(width: 7)
-            .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
+    func boardCenterY(tier: Int) -> CGFloat {
+        CGFloat(tier) * tierHeight + tierHeight - labelBand - boardHeight / 2
+    }
+
+    var legTopY: CGFloat { 8 }
+
+    var legBottomY: CGFloat {
+        min(height - 6, boardCenterY(tier: 2) + 16)
+    }
+
+    /// Distance from the stand centerline to a leg, widening toward the floor.
+    func halfSpan(at y: CGFloat) -> CGFloat {
+        let travel = max(legBottomY - legTopY, 1)
+        let t = min(max((y - legTopY) / travel, 0), 1)
+        let topHalf = width * 0.395
+        let bottomHalf = width * 0.50
+        return topHalf + (bottomHalf - topHalf) * t
+    }
+
+    func shelfWidth(tier: Int) -> CGFloat {
+        max(halfSpan(at: boardCenterY(tier: tier)) * 2 - 8, 180)
     }
 }
 
-/// White shelf board that pots sit on.
-struct ShelfBoardView: View {
+/// Centered white A-frame with three slatted shelves.
+struct ShelfBackgroundView: View {
+    var layout: StandLayout
+    var showsEmptyBoards: Bool = false
+
     var body: some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color.white,
-                        Color(hex: "#F4F0EA")!
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
+        ZStack {
+            AFrameLegs(layout: layout)
+                .stroke(
+                    LinearGradient(
+                        colors: [Color.white, Color(hex: "#E7E1D8")!],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round)
                 )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .stroke(Color.black.opacity(0.06), lineWidth: 1)
-            )
-            .overlay(alignment: .top) {
+                .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
+
+            // Small top rail, like the reference stand.
+            Capsule()
+                .fill(Color.white)
+                .frame(width: layout.halfSpan(at: layout.legTopY) * 2 + 8, height: 7)
+                .position(x: layout.width / 2, y: layout.legTopY)
+
+            ForEach([-1.0, 1.0], id: \.self) { side in
                 Capsule()
-                    .fill(Color.white.opacity(0.75))
-                    .frame(height: 2)
-                    .padding(.horizontal, 8)
-                    .padding(.top, 2)
+                    .fill(Color(hex: "#F4F0EA")!)
+                    .frame(width: 16, height: 7)
+                    .position(
+                        x: layout.width / 2 + CGFloat(side) * layout.halfSpan(at: layout.legBottomY),
+                        y: layout.legBottomY + 4
+                    )
             }
-            .frame(height: 12)
-            .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+
+            if showsEmptyBoards {
+                ForEach(0..<3, id: \.self) { tier in
+                    ShelfBoardView(width: layout.shelfWidth(tier: tier))
+                        .position(x: layout.width / 2, y: layout.boardCenterY(tier: tier))
+                }
+            }
+        }
+        .frame(width: layout.width, height: layout.height)
+        .allowsHitTesting(false)
+    }
+}
+
+private struct AFrameLegs: Shape {
+    var layout: StandLayout
+
+    func path(in rect: CGRect) -> Path {
+        let mid = rect.midX
+        let top = layout.halfSpan(at: layout.legTopY)
+        let bottom = layout.halfSpan(at: layout.legBottomY)
+        var path = Path()
+        path.move(to: CGPoint(x: mid - top, y: layout.legTopY))
+        path.addLine(to: CGPoint(x: mid - bottom, y: layout.legBottomY))
+        path.move(to: CGPoint(x: mid + top, y: layout.legTopY))
+        path.addLine(to: CGPoint(x: mid + bottom, y: layout.legBottomY))
+        return path
+    }
+}
+
+/// White slatted shelf board that pots sit on.
+struct ShelfBoardView: View {
+    var width: CGFloat
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<7, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                    .fill(Color.white)
+                    .frame(height: 7)
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .frame(width: width, height: 18)
+        .background(
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(Color(hex: "#DDD4C8")!)
+                .shadow(color: .black.opacity(0.12), radius: 3, y: 2)
+        )
     }
 }
