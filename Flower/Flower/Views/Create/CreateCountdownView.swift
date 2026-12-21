@@ -64,6 +64,7 @@ struct CreateCountdownView: View {
                 } header: {
                     Text(store.t("create.reminder"))
                 }
+                .listSectionSpacing(8)
 
                 Section {
                     DatePicker(
@@ -132,7 +133,7 @@ struct CreateCountdownView: View {
         let extraReminders = CGFloat(max(reminderCount - 1, 0)) * 94
         let missingReminder: CGFloat = reminderCount == 0 ? -78 : 0
         let fullNotice: CGFloat = store.canAddPlant ? 0 : 56
-        let cardBottom: CGFloat = 580 + extraReminders + missingReminder + fullNotice
+        let cardBottom: CGFloat = 556 + extraReminders + missingReminder + fullNotice
         let largeSheetTop: CGFloat = 48
         return cardBottom - largeSheetTop + 28
     }

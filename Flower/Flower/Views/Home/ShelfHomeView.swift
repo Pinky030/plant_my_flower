@@ -61,7 +61,7 @@ struct ShelfHomeView: View {
 
     private var emptyStand: some View {
         GeometryReader { geo in
-            let layout = StandLayout.fitting(in: CGSize(width: geo.size.width, height: geo.size.height - 24))
+            let layout = StandLayout.fitting(in: CGSize(width: geo.size.width, height: geo.size.height - 118))
 
             VStack(spacing: 10) {
                 emptyState
