@@ -200,7 +200,7 @@ struct ShelfHomeView: View {
         .frame(width: layout.width, height: layout.tierHeight, alignment: .bottom)
     }
 
-    /// Nearest-end pots occupy the middle shelf; later pots fill the top, then the bottom.
+    /// Nearest-end pots occupy the middle shelf. With 5 pots, the top shelf holds exactly one.
     private var tieredPlants: [[CountdownPlant]] {
         let sorted = store.plantsByNearestEnd
         var top: [CountdownPlant] = []
@@ -222,8 +222,8 @@ struct ShelfHomeView: View {
             top = Array(sorted.suffix(2))
         default:
             middle = Array(sorted.prefix(2))
-            top = Array(sorted.dropFirst(2).prefix(2))
-            bottom = Array(sorted.dropFirst(4).prefix(1))
+            top = Array(sorted.dropFirst(2).prefix(1))
+            bottom = Array(sorted.dropFirst(3).prefix(2))
         }
 
         return [top, middle, bottom]
