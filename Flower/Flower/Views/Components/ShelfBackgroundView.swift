@@ -1,59 +1,90 @@
 import SwiftUI
 
+/// Side posts and wall wash for the three-tier plant stand.
+/// When `showsEmptyBoards` is true, the three shelf boards are drawn for the empty home state.
 struct ShelfBackgroundView: View {
+    var showsEmptyBoards: Bool = false
+
     var body: some View {
         GeometryReader { geo in
-            ZStack(alignment: .bottom) {
-                // Soft wall wash
+            ZStack {
                 LinearGradient(
                     colors: [
-                        Color(hex: "#E8D9C5")!.opacity(0.35),
+                        Color.white.opacity(0.28),
                         Color.clear
                     ],
                     startPoint: .top,
                     endPoint: .center
                 )
 
-                // Wooden shelf plank
-                VStack(spacing: 0) {
+                HStack {
+                    standPost
                     Spacer()
-                    ZStack(alignment: .top) {
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        Color(hex: "#C4A484")!,
-                                        Color(hex: "#A67C52")!,
-                                        Color(hex: "#8B5E3C")!
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                            .frame(height: max(28, geo.size.height * 0.045))
-                            .overlay(alignment: .top) {
-                                Rectangle()
-                                    .fill(Color.white.opacity(0.18))
-                                    .frame(height: 2)
-                            }
-                            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                    standPost
+                }
+                .padding(.horizontal, 28)
+                .padding(.top, 18)
+                .padding(.bottom, 6)
 
-                        // Subtle grain lines
-                        VStack(spacing: 6) {
-                            ForEach(0..<3, id: \.self) { _ in
-                                Rectangle()
-                                    .fill(Color.black.opacity(0.04))
-                                    .frame(height: 1)
-                            }
+                if showsEmptyBoards {
+                    VStack(spacing: 0) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            Spacer()
+                            ShelfBoardView()
+                                .padding(.horizontal, 18)
+                                .padding(.bottom, 36)
                         }
-                        .padding(.top, 10)
-                        .padding(.horizontal, 24)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, geo.safeAreaInsets.bottom + 88)
                 }
             }
+            .frame(width: geo.size.width, height: geo.size.height)
             .allowsHitTesting(false)
         }
+    }
+
+    private var standPost: some View {
+        RoundedRectangle(cornerRadius: 3, style: .continuous)
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(0.96),
+                        Color(hex: "#E7E1D8")!.opacity(0.96)
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .frame(width: 7)
+            .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
+    }
+}
+
+/// White shelf board that pots sit on.
+struct ShelfBoardView: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color.white,
+                        Color(hex: "#F4F0EA")!
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .stroke(Color.black.opacity(0.06), lineWidth: 1)
+            )
+            .overlay(alignment: .top) {
+                Capsule()
+                    .fill(Color.white.opacity(0.75))
+                    .frame(height: 2)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 2)
+            }
+            .frame(height: 12)
+            .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
     }
 }

@@ -8,16 +8,17 @@ struct ShelfHomeView: View {
         NavigationStack {
             ZStack {
                 store.settings.backgroundColor.ignoresSafeArea()
-                ShelfBackgroundView()
 
                 VStack(spacing: 0) {
                     header
                     if store.plants.isEmpty {
-                        emptyState
+                        ZStack {
+                            ShelfBackgroundView(showsEmptyBoards: true)
+                            emptyState
+                        }
                     } else {
-                        shelfScroll
+                        plantStand
                     }
-                    Spacer(minLength: 0)
                 }
             }
             .navigationBarHidden(true)
@@ -88,47 +89,142 @@ struct ShelfHomeView: View {
         }
     }
 
-    private var shelfScroll: some View {
+    /// All active pots, placed on a three-tier stand so every pot and label stays on screen.
+    private var plantStand: some View {
         GeometryReader { geo in
-            let sorted = store.plantsByNearestEnd
-            let sidePad = max((geo.size.width - 150) / 2, 24)
+            let tiers = tieredPlants
+            let nearestID = store.plantsByNearestEnd.first?.id
+            let tierHeight = geo.size.height / 3
 
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .bottom, spacing: 28) {
-                        ForEach(sorted) { plant in
-                            let focused = plant.id == sorted.first?.id
-                            NavigationLink(value: plant.id) {
-                                PotView(
-                                    plant: plant,
-                                    daysLabel: daysLabel(for: plant),
-                                    textColor: store.settings.textColor,
-                                    isFocused: focused
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .id(plant.id)
-                        }
-                    }
-                    .padding(.horizontal, sidePad)
-                    .padding(.top, 40)
-                    .frame(minHeight: geo.size.height * 0.55, alignment: .bottom)
-                }
-                .onAppear {
-                    if let first = sorted.first {
-                        proxy.scrollTo(first.id, anchor: .center)
-                    }
-                }
-                .onChange(of: store.plants.count) { _, _ in
-                    if let first = store.plantsByNearestEnd.first {
-                        withAnimation(.easeInOut(duration: 0.35)) {
-                            proxy.scrollTo(first.id, anchor: .center)
-                        }
+            ZStack(alignment: .top) {
+                ShelfBackgroundView()
+
+                VStack(spacing: 0) {
+                    ForEach(0..<3, id: \.self) { tier in
+                        tierRow(
+                            plants: tiers[tier],
+                            nearestID: nearestID,
+                            width: geo.size.width,
+                            height: tierHeight
+                        )
                     }
                 }
             }
         }
+        .padding(.bottom, 8)
         .frame(maxHeight: .infinity)
+    }
+
+    private func tierRow(
+        plants: [CountdownPlant],
+        nearestID: UUID?,
+        width: CGFloat,
+        height: CGFloat
+    ) -> some View {
+        let count = max(plants.count, 1)
+        let horizontalInset: CGFloat = 28
+        let spacing: CGFloat = 8
+        let available = width - horizontalInset * 2 - spacing * CGFloat(max(count - 1, 0))
+        let potWidth = min(available / CGFloat(count), 168)
+        // Keep the pot, board, and two-line label inside this shelf tier.
+        let artSize = min(104, max(70, (height - 86) / 1.35))
+
+        return VStack(spacing: 0) {
+            Spacer(minLength: 4)
+
+            HStack(alignment: .bottom, spacing: spacing) {
+                ForEach(plants) { plant in
+                    NavigationLink(value: plant.id) {
+                        PotView(
+                            plant: plant,
+                            daysLabel: daysLabel(for: plant),
+                            textColor: store.settings.textColor,
+                            isFocused: plant.id == nearestID,
+                            potWidth: potWidth,
+                            artSize: artSize
+                        )
+                        .plantArt
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .bottom)
+            .padding(.horizontal, horizontalInset)
+
+            ShelfBoardView()
+                .padding(.horizontal, 18)
+                .padding(.top, -4)
+
+            HStack(alignment: .top, spacing: spacing) {
+                ForEach(plants) { plant in
+                    NavigationLink(value: plant.id) {
+                        VStack(spacing: 2) {
+                            PotView(
+                                plant: plant,
+                                daysLabel: daysLabel(for: plant),
+                                textColor: store.settings.textColor,
+                                isFocused: plant.id == nearestID,
+                                potWidth: potWidth,
+                                artSize: artSize
+                            )
+                            .nameLabel
+                            PotView(
+                                plant: plant,
+                                daysLabel: daysLabel(for: plant),
+                                textColor: store.settings.textColor,
+                                isFocused: plant.id == nearestID,
+                                potWidth: potWidth,
+                                artSize: artSize
+                            )
+                            .daysText
+                        }
+                        .frame(width: potWidth)
+                        .padding(.vertical, 2)
+                        .background {
+                            if plant.id == nearestID {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(store.settings.textColor.opacity(0.06))
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
+            .padding(.horizontal, horizontalInset)
+            .padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .frame(height: height)
+    }
+
+    /// Nearest-end pots occupy the middle shelf; later pots fill the top, then the bottom.
+    private var tieredPlants: [[CountdownPlant]] {
+        let sorted = store.plantsByNearestEnd
+        var top: [CountdownPlant] = []
+        var middle: [CountdownPlant] = []
+        var bottom: [CountdownPlant] = []
+
+        switch sorted.count {
+        case 0:
+            break
+        case 1:
+            middle = sorted
+        case 2:
+            middle = sorted
+        case 3:
+            middle = Array(sorted.prefix(2))
+            top = Array(sorted.suffix(1))
+        case 4:
+            middle = Array(sorted.prefix(2))
+            top = Array(sorted.suffix(2))
+        default:
+            middle = Array(sorted.prefix(2))
+            top = Array(sorted.dropFirst(2).prefix(2))
+            bottom = Array(sorted.dropFirst(4).prefix(1))
+        }
+
+        return [top, middle, bottom]
     }
 
     private func daysLabel(for plant: CountdownPlant) -> String {
