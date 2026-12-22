@@ -23,8 +23,8 @@ struct PlantDetailView: View {
                 Color.clear.onAppear { dismiss() }
             }
         }
-        .background(store.settings.backgroundColor.ignoresSafeArea())
-        .navigationBarTitleDisplayMode(.inline)
+        .background(ScreenBackgroundView(settings: store.settings))
+        .navigationBarHidden(true)
         .overlay {
             if let note = store.presentedNote {
                 NoteSlipView(
@@ -41,7 +41,10 @@ struct PlantDetailView: View {
 
     @ViewBuilder
     private func content(for plant: CountdownPlant) -> some View {
-        ScrollView {
+        VStack(spacing: 0) {
+            detailHeading(plant.name)
+
+            ScrollView {
             VStack(spacing: 28) {
                 PlantArtView(
                     stage: plant.growthStage,
@@ -53,10 +56,6 @@ struct PlantDetailView: View {
                 .onAppear { sway = true }
 
                 VStack(spacing: 8) {
-                    Text(plant.name)
-                        .font(.custom("Georgia", size: 28))
-                        .foregroundStyle(store.settings.textColor)
-
                     // Species identity intentionally hidden until end-day reveal.
                     Text(store.t("detail.mystery"))
                         .font(.system(size: 14, weight: .medium, design: .rounded))
@@ -97,7 +96,27 @@ struct PlantDetailView: View {
                 .padding(.top, 8)
             }
             .padding(.vertical, 24)
+            }
         }
+    }
+
+    private func detailHeading(_ title: String) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            PageHeading(title: title, color: store.settings.textColor)
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(store.settings.textColor)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(store.settings.textColor.opacity(0.08)))
+            }
+            .accessibilityLabel("Back")
+        }
+        .padding(.horizontal, PageHeadingLayout.horizontalPadding)
+        .padding(.top, PageHeadingLayout.topPadding)
+        .padding(.bottom, PageHeadingLayout.bottomPadding)
     }
 
     private func growthSection(_ plant: CountdownPlant) -> some View {
@@ -130,7 +149,7 @@ struct PlantDetailView: View {
         .padding(18)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(store.settings.textColor.opacity(0.05))
+                .fill(store.settings.sectionCardFill)
         )
         .padding(.horizontal, 24)
     }
@@ -169,13 +188,11 @@ struct PlantDetailView: View {
     private func bloomSummary(entry: JournalEntry) -> some View {
         let species = FlowerSpecies.species(id: entry.flowerSpeciesID)
         return VStack(spacing: 22) {
+            detailHeading(store.t("detail.bloomed_title"))
             Spacer()
             if let species {
                 PlantArtView(stage: .readyToBloom, revealedSpecies: species, size: 180)
             }
-            Text(store.t("detail.bloomed_title"))
-                .font(.custom("Georgia", size: 28))
-                .foregroundStyle(store.settings.textColor)
             if let species {
                 Text(store.t(species.nameKey))
                     .font(.system(size: 20, weight: .semibold, design: .rounded))

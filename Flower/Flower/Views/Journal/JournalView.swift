@@ -6,24 +6,34 @@ struct JournalView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                store.settings.backgroundColor.ignoresSafeArea()
+                ScreenBackgroundView(settings: store.settings)
 
-                if store.journal.isEmpty {
-                    emptyState
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: 16) {
-                            ForEach(store.journal) { entry in
-                                journalRow(entry)
+                VStack(spacing: 0) {
+                    PageHeading(
+                        title: store.t("tab.journal"),
+                        color: store.settings.textColor
+                    )
+                    .padding(.horizontal, PageHeadingLayout.horizontalPadding)
+                    .padding(.top, PageHeadingLayout.topPadding)
+                    .padding(.bottom, PageHeadingLayout.bottomPadding)
+
+                    if store.journal.isEmpty {
+                        emptyState
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        ScrollView {
+                            LazyVStack(spacing: 16) {
+                                ForEach(store.journal) { entry in
+                                    journalRow(entry)
+                                }
                             }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 16)
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
                     }
                 }
             }
-            .navigationTitle(store.t("tab.journal"))
-            .toolbarBackground(store.settings.backgroundColor.opacity(0.95), for: .navigationBar)
+            .navigationBarHidden(true)
         }
     }
 
@@ -84,7 +94,7 @@ struct JournalView: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(store.settings.textColor.opacity(0.05))
+                .fill(store.settings.sectionCardFill)
         )
     }
 }

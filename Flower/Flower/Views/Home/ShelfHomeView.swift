@@ -7,7 +7,7 @@ struct ShelfHomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                store.settings.backgroundColor.ignoresSafeArea()
+                ScreenBackgroundView(settings: store.settings)
 
                 VStack(spacing: 0) {
                     header
@@ -32,14 +32,11 @@ struct ShelfHomeView: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(store.t("app.name"))
-                    .font(.custom("Georgia", size: 34))
-                    .foregroundStyle(store.settings.textColor)
-                Text(store.t("home.capacity", store.plants.count))
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(store.settings.textColor.opacity(0.55))
-            }
+            PageHeading(
+                title: store.t("app.name"),
+                subtitle: store.t("home.capacity", store.plants.count),
+                color: store.settings.textColor
+            )
             Spacer()
             Button {
                 showCreate = true
@@ -54,9 +51,9 @@ struct ShelfHomeView: View {
             .opacity(store.canAddPlant ? 1 : 0.35)
             .accessibilityLabel(store.t("home.new"))
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 16)
-        .padding(.bottom, 8)
+        .padding(.horizontal, PageHeadingLayout.horizontalPadding)
+        .padding(.top, PageHeadingLayout.topPadding)
+        .padding(.bottom, PageHeadingLayout.bottomPadding)
     }
 
     private var emptyStand: some View {

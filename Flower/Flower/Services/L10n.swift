@@ -176,6 +176,10 @@ enum L10n {
             .traditionalChinese: "文字顏色",
             .english: "Text color"
         ],
+        "settings.card": [
+            .traditionalChinese: "卡片顏色",
+            .english: "Card color"
+        ],
         "settings.language": [
             .traditionalChinese: "語言",
             .english: "Language"
@@ -183,6 +187,54 @@ enum L10n {
         "settings.reset": [
             .traditionalChinese: "還原預設外觀",
             .english: "Reset appearance"
+        ],
+        "settings.pattern": [
+            .traditionalChinese: "背景圖案",
+            .english: "Background pattern"
+        ],
+        "settings.pattern.none": [
+            .traditionalChinese: "無",
+            .english: "None"
+        ],
+        "settings.pattern.dots": [
+            .traditionalChinese: "波點",
+            .english: "Dots"
+        ],
+        "settings.pattern.stripes": [
+            .traditionalChinese: "間條",
+            .english: "Stripes"
+        ],
+        "settings.pattern.horizontalStripes": [
+            .traditionalChinese: "橫間",
+            .english: "Horizontal stripes"
+        ],
+        "settings.pattern.grid": [
+            .traditionalChinese: "格仔",
+            .english: "Grid"
+        ],
+        "settings.pattern.stars": [
+            .traditionalChinese: "星星",
+            .english: "Stars"
+        ],
+        "settings.color.custom": [
+            .traditionalChinese: "自訂顏色",
+            .english: "Custom color"
+        ],
+        "settings.color.done": [
+            .traditionalChinese: "完成",
+            .english: "Done"
+        ],
+        "settings.color.hue": [
+            .traditionalChinese: "色相",
+            .english: "Hue"
+        ],
+        "settings.color.saturation": [
+            .traditionalChinese: "飽和度",
+            .english: "Saturation"
+        ],
+        "settings.color.brightness": [
+            .traditionalChinese: "亮度",
+            .english: "Brightness"
         ],
         "stage.seedling": [
             .traditionalChinese: "剛發芽",
