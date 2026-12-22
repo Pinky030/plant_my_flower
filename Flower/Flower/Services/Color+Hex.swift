@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 extension Color {
     init?(hex: String) {
@@ -26,6 +29,19 @@ extension Color {
         }
 
         self.init(.sRGB, red: r, green: g, blue: b, opacity: a)
+    }
+
+    var hsbComponents: (hue: Double, saturation: Double, brightness: Double) {
+        #if canImport(UIKit)
+        var hue: CGFloat = 0
+        var saturation: CGFloat = 0
+        var brightness: CGFloat = 0
+        var alpha: CGFloat = 0
+        UIColor(self).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+        return (Double(hue), Double(saturation), Double(brightness))
+        #else
+        return (0, 0, 0)
+        #endif
     }
 
     func toHex(includeAlpha: Bool = false) -> String {

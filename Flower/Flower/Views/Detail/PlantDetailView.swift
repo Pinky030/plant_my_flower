@@ -23,7 +23,7 @@ struct PlantDetailView: View {
                 Color.clear.onAppear { dismiss() }
             }
         }
-        .background(store.settings.backgroundColor.ignoresSafeArea())
+        .background(ScreenBackgroundView(settings: store.settings))
         .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if let note = store.presentedNote {

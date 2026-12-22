@@ -6,7 +6,7 @@ struct JournalView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                store.settings.backgroundColor.ignoresSafeArea()
+                ScreenBackgroundView(settings: store.settings)
 
                 if store.journal.isEmpty {
                     emptyState

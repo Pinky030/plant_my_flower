@@ -184,6 +184,46 @@ enum L10n {
             .traditionalChinese: "還原預設外觀",
             .english: "Reset appearance"
         ],
+        "settings.pattern": [
+            .traditionalChinese: "背景圖案",
+            .english: "Background pattern"
+        ],
+        "settings.pattern.none": [
+            .traditionalChinese: "無",
+            .english: "None"
+        ],
+        "settings.pattern.dots": [
+            .traditionalChinese: "圓點",
+            .english: "Dots"
+        ],
+        "settings.pattern.stripes": [
+            .traditionalChinese: "條紋",
+            .english: "Stripes"
+        ],
+        "settings.pattern.stars": [
+            .traditionalChinese: "星星",
+            .english: "Stars"
+        ],
+        "settings.color.custom": [
+            .traditionalChinese: "自訂顏色",
+            .english: "Custom color"
+        ],
+        "settings.color.done": [
+            .traditionalChinese: "完成",
+            .english: "Done"
+        ],
+        "settings.color.hue": [
+            .traditionalChinese: "色相",
+            .english: "Hue"
+        ],
+        "settings.color.saturation": [
+            .traditionalChinese: "飽和度",
+            .english: "Saturation"
+        ],
+        "settings.color.brightness": [
+            .traditionalChinese: "亮度",
+            .english: "Brightness"
+        ],
         "stage.seedling": [
             .traditionalChinese: "剛發芽",
             .english: "Seedling"
