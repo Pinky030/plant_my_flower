@@ -28,12 +28,14 @@ struct CreateCountdownView: View {
                     Section {
                         Text(store.t("create.full"))
                             .foregroundStyle(.secondary)
+                            .createCardRow(store.settings)
                     }
                 }
 
                 Section {
                     TextField(store.t("create.name.placeholder"), text: $name)
                         .textInputAutocapitalization(.sentences)
+                        .createCardRow(store.settings)
                 } header: {
                     Text(store.t("create.name"))
                 }
@@ -54,6 +56,7 @@ struct CreateCountdownView: View {
                             .accessibilityLabel(store.t("create.reminder.delete"))
                             .accessibilityIdentifier("create.reminder.delete")
                         }
+                        .createCardRow(store.settings)
                     }
                     Button {
                         reminders.append(ReminderDraft())
@@ -61,6 +64,7 @@ struct CreateCountdownView: View {
                         Label(store.t("create.reminder.add"), systemImage: "plus.circle.fill")
                     }
                     .accessibilityIdentifier("create.reminder.add")
+                    .createCardRow(store.settings)
                 } header: {
                     Text(store.t("create.reminder"))
                 }
@@ -72,9 +76,11 @@ struct CreateCountdownView: View {
                         in: minimumEndDate...,
                         displayedComponents: .date
                     )
+                    .createCardRow(store.settings)
                     Text(store.t("create.min_day_hint"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                        .createCardRow(store.settings)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -136,6 +142,18 @@ struct CreateCountdownView: View {
         let cardBottom: CGFloat = 508 + extraReminders + missingReminder + fullNotice
         let largeSheetTop: CGFloat = 48
         return cardBottom - largeSheetTop + 28
+    }
+}
+
+private extension View {
+    /// Create-form cards keep their current opaque fill until a card color is chosen.
+    @ViewBuilder
+    func createCardRow(_ settings: AppSettings) -> some View {
+        if settings.cardColorCustomized {
+            listRowBackground(settings.cardColor)
+        } else {
+            self
+        }
     }
 }
 
