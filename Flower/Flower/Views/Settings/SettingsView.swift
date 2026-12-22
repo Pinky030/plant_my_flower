@@ -6,15 +6,16 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Text(store.t("tab.settings"))
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundStyle(store.settings.textColor)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 0, trailing: 16))
+            VStack(spacing: 0) {
+                PageHeading(
+                    title: store.t("tab.settings"),
+                    color: store.settings.textColor
+                )
+                .padding(.horizontal, PageHeadingLayout.horizontalPadding)
+                .padding(.top, PageHeadingLayout.topPadding)
+                .padding(.bottom, PageHeadingLayout.bottomPadding)
 
+                List {
                 Section {
                     colorRow(
                         title: store.t("settings.background"),
@@ -81,6 +82,7 @@ struct SettingsView: View {
             .listSectionSpacing(2)
             .contentMargins(.bottom, 108, for: .scrollContent)
             .safeAreaPadding(.bottom, 28)
+            }
             .background(ScreenBackgroundView(settings: store.settings))
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $pickerTarget) { target in

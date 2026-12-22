@@ -8,23 +8,32 @@ struct JournalView: View {
             ZStack {
                 ScreenBackgroundView(settings: store.settings)
 
-                if store.journal.isEmpty {
-                    emptyState
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: 16) {
-                            ForEach(store.journal) { entry in
-                                journalRow(entry)
+                VStack(spacing: 0) {
+                    PageHeading(
+                        title: store.t("tab.journal"),
+                        color: store.settings.textColor
+                    )
+                    .padding(.horizontal, PageHeadingLayout.horizontalPadding)
+                    .padding(.top, PageHeadingLayout.topPadding)
+                    .padding(.bottom, PageHeadingLayout.bottomPadding)
+
+                    if store.journal.isEmpty {
+                        emptyState
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        ScrollView {
+                            LazyVStack(spacing: 16) {
+                                ForEach(store.journal) { entry in
+                                    journalRow(entry)
+                                }
                             }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 16)
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
                     }
                 }
             }
-            .navigationTitle(store.t("tab.journal"))
-            .toolbarBackground(store.settings.backgroundColor.opacity(0.95), for: .navigationBar)
-            .toolbarColorScheme(store.settings.backgroundColor.relativeLuminance > 0.45 ? .light : .dark, for: .navigationBar)
+            .navigationBarHidden(true)
         }
     }
 
