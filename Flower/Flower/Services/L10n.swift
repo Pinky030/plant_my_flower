@@ -193,12 +193,16 @@ enum L10n {
             .english: "None"
         ],
         "settings.pattern.dots": [
-            .traditionalChinese: "圓點",
+            .traditionalChinese: "波點",
             .english: "Dots"
         ],
         "settings.pattern.stripes": [
-            .traditionalChinese: "條紋",
+            .traditionalChinese: "間條",
             .english: "Stripes"
+        ],
+        "settings.pattern.grid": [
+            .traditionalChinese: "格仔",
+            .english: "Grid"
         ],
         "settings.pattern.stars": [
             .traditionalChinese: "星星",

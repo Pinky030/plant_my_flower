@@ -86,14 +86,16 @@ struct SettingsView: View {
                 .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundStyle(store.settings.textColor)
 
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 ForEach(BackgroundPattern.allCases) { pattern in
                     let selected = store.settings.backgroundPattern == pattern
                     Button {
                         store.settings.backgroundPattern = pattern
                     } label: {
                         Text(store.t(pattern.titleKey))
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                             .foregroundStyle(selected ? store.settings.backgroundColor : store.settings.textColor)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 7)

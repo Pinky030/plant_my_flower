@@ -19,6 +19,7 @@ enum BackgroundPattern: String, Codable, CaseIterable, Identifiable {
     case none
     case dots
     case stripes
+    case grid
     case stars
 
     var id: String { rawValue }
