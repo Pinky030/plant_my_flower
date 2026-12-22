@@ -21,5 +21,6 @@ struct RootTabView: View {
                 }
         }
         .tint(store.settings.textColor)
+        .preferredColorScheme(store.settings.backgroundColor.relativeLuminance > 0.45 ? .light : .dark)
     }
 }

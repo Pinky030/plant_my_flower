@@ -7,10 +7,15 @@ struct ScreenBackgroundView: View {
     var body: some View {
         ZStack {
             settings.backgroundColor
-            BackgroundPatternOverlay(pattern: settings.backgroundPattern, ink: settings.textColor)
+            BackgroundPatternOverlay(pattern: settings.backgroundPattern, ink: patternInk)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
+    }
+
+    /// Dark marks on light backgrounds, light marks on dark backgrounds, so the pattern stays readable.
+    private var patternInk: Color {
+        settings.backgroundColor.relativeLuminance > 0.45 ? Color.black : Color.white
     }
 }
 
@@ -20,7 +25,7 @@ struct BackgroundPatternOverlay: View {
 
     var body: some View {
         Canvas { context, size in
-            let paint = ink.opacity(0.16)
+            let paint = ink.opacity(pattern == .stars ? 0.34 : 0.28)
             switch pattern {
             case .none:
                 break
@@ -35,8 +40,8 @@ struct BackgroundPatternOverlay: View {
     }
 
     private func drawDots(in context: inout GraphicsContext, size: CGSize, paint: Color) {
-        let spacing: CGFloat = 18
-        let radius: CGFloat = 1.7
+        let spacing: CGFloat = 16
+        let radius: CGFloat = 3.1
         var y: CGFloat = spacing / 2
         while y < size.height + radius {
             var x: CGFloat = spacing / 2
@@ -50,13 +55,13 @@ struct BackgroundPatternOverlay: View {
     }
 
     private func drawStripes(in context: inout GraphicsContext, size: CGSize, paint: Color) {
-        let spacing: CGFloat = 16
+        let spacing: CGFloat = 20
         var x: CGFloat = -size.height
         while x < size.width + size.height {
             var path = Path()
             path.move(to: CGPoint(x: x, y: 0))
             path.addLine(to: CGPoint(x: x + size.height, y: size.height))
-            context.stroke(path, with: .color(paint), lineWidth: 1.2)
+            context.stroke(path, with: .color(paint), lineWidth: 3)
             x += spacing
         }
     }
@@ -68,7 +73,7 @@ struct BackgroundPatternOverlay: View {
         while y < size.height + spacing {
             var x: CGFloat = row.isMultiple(of: 2) ? spacing / 2 : spacing
             while x < size.width + spacing {
-                context.fill(starPath(center: CGPoint(x: x, y: y), radius: 4.2), with: .color(paint))
+                context.fill(starPath(center: CGPoint(x: x, y: y), radius: 6.4), with: .color(paint))
                 x += spacing
             }
             row += 1

@@ -7,7 +7,15 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section(store.t("settings.appearance")) {
+                Text(store.t("tab.settings"))
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .foregroundStyle(store.settings.textColor)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 0, trailing: 16))
+
+                Section {
                     colorRow(
                         title: store.t("settings.background"),
                         selection: store.settings.backgroundHex,
@@ -31,9 +39,14 @@ struct SettingsView: View {
                         store.settings.textHex = AppSettings.default.textHex
                         store.settings.backgroundPattern = AppSettings.default.backgroundPattern
                     }
+                    .foregroundStyle(store.settings.textColor)
+                    .listRowBackground(rowSurface)
+                } header: {
+                    Text(store.t("settings.appearance"))
+                        .foregroundStyle(store.settings.textColor.opacity(0.7))
                 }
 
-                Section(store.t("settings.language")) {
+                Section {
                     ForEach(AppLanguage.allCases) { language in
                         Button {
                             store.settings.language = language
@@ -48,13 +61,19 @@ struct SettingsView: View {
                                 }
                             }
                         }
+                        .listRowBackground(rowSurface)
                     }
+                } header: {
+                    Text(store.t("settings.language"))
+                        .foregroundStyle(store.settings.textColor.opacity(0.7))
                 }
             }
             .scrollContentBackground(.hidden)
+            .listSectionSpacing(8)
+            .contentMargins(.bottom, 108, for: .scrollContent)
+            .safeAreaPadding(.bottom, 28)
             .background(ScreenBackgroundView(settings: store.settings))
-            .navigationTitle(store.t("tab.settings"))
-            .toolbarBackground(store.settings.backgroundColor.opacity(0.95), for: .navigationBar)
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $pickerTarget) { target in
                 colorPickerSheet(target)
             }
@@ -62,7 +81,7 @@ struct SettingsView: View {
     }
 
     private var patternRow: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(store.t("settings.pattern"))
                 .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundStyle(store.settings.textColor)
@@ -77,7 +96,7 @@ struct SettingsView: View {
                             .font(.system(size: 13, weight: .medium, design: .rounded))
                             .foregroundStyle(selected ? store.settings.backgroundColor : store.settings.textColor)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 7)
                             .background(
                                 Capsule().fill(selected ? store.settings.textColor : store.settings.textColor.opacity(0.08))
                             )
@@ -88,8 +107,8 @@ struct SettingsView: View {
                 }
             }
         }
-        .padding(.vertical, 4)
-        .listRowBackground(store.settings.textColor.opacity(0.04))
+        .padding(.vertical, 2)
+        .listRowBackground(rowSurface)
     }
 
     private func colorRow(
@@ -98,7 +117,7 @@ struct SettingsView: View {
         pickerID: String,
         onSelect: @escaping (String) -> Void
     ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(title)
                     .font(.system(size: 15, weight: .medium, design: .rounded))
@@ -109,7 +128,7 @@ struct SettingsView: View {
                 } label: {
                     Circle()
                         .fill(Color(hex: selection) ?? .gray)
-                        .frame(width: 28, height: 28)
+                        .frame(width: 26, height: 26)
                         .overlay(Circle().stroke(store.settings.textColor.opacity(0.25), lineWidth: 1))
                         .overlay(
                             Image(systemName: "eyedropper")
@@ -122,7 +141,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier(pickerID)
             }
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 34), spacing: 10)], alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 32), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(AppSettings.presetHexes, id: \.self) { hex in
                     let selected = AppSettings.hexesMatch(selection, hex)
                     Button {
@@ -130,7 +149,7 @@ struct SettingsView: View {
                     } label: {
                         Circle()
                             .fill(Color(hex: hex) ?? .gray)
-                            .frame(width: 34, height: 34)
+                            .frame(width: 32, height: 32)
                             .overlay(
                                 Circle()
                                     .stroke(store.settings.textColor.opacity(selected ? 0.9 : 0.22), lineWidth: selected ? 2.5 : 1)
@@ -142,60 +161,106 @@ struct SettingsView: View {
                 }
             }
         }
-        .padding(.vertical, 4)
-        .listRowBackground(store.settings.textColor.opacity(0.04))
+        .padding(.vertical, 2)
+        .listRowBackground(rowSurface)
+    }
+
+    /// Cards stay opposite the text color so labels remain readable on light and dark backgrounds.
+    private var rowSurface: Color {
+        store.settings.textColor.relativeLuminance > 0.55 ? Color.black.opacity(0.38) : Color.white.opacity(0.82)
     }
 
     private func colorPickerSheet(_ target: ColorPickerTarget) -> some View {
         let title = target == .background ? store.t("settings.background") : store.t("settings.text")
         return NavigationStack {
-            VStack(spacing: 24) {
-                ColorPicker(
-                    store.t("settings.color.custom"),
-                    selection: Binding(
-                        get: {
-                            let hex = target == .background ? store.settings.backgroundHex : store.settings.textHex
-                            return Color(hex: hex) ?? store.settings.textColor
-                        },
-                        set: { color in
-                            if target == .background {
-                                store.settings.backgroundHex = color.toHex()
-                            } else {
-                                store.settings.textHex = color.toHex()
-                            }
-                        }
-                    ),
-                    supportsOpacity: false
-                )
-                .font(.system(size: 17, weight: .medium, design: .rounded))
-                .foregroundStyle(store.settings.textColor)
-                .accessibilityIdentifier(target == .background ? "settings.background.picker.control" : "settings.text.picker.control")
-
+            VStack(alignment: .leading, spacing: 18) {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color(hex: target == .background ? store.settings.backgroundHex : store.settings.textHex) ?? .gray)
-                    .frame(height: 72)
+                    .fill(currentColor(target))
+                    .frame(height: 64)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(store.settings.textColor.opacity(0.15), lineWidth: 1)
+                            .stroke(Color.black.opacity(0.18), lineWidth: 1)
                     )
 
-                colorSlider(store.t("settings.color.hue"), value: hsbBinding(target, component: .hue), identifier: "settings.color.hue")
-                colorSlider(store.t("settings.color.saturation"), value: hsbBinding(target, component: .saturation), identifier: "settings.color.saturation")
-                colorSlider(store.t("settings.color.brightness"), value: hsbBinding(target, component: .brightness), identifier: "settings.color.brightness")
+                spectrumSlider(
+                    title: store.t("settings.color.hue"),
+                    value: hsbBinding(target, component: .hue),
+                    colors: hueSpectrum,
+                    identifier: "settings.color.hue"
+                )
+                spectrumSlider(
+                    title: store.t("settings.color.saturation"),
+                    value: hsbBinding(target, component: .saturation),
+                    colors: saturationSpectrum(target),
+                    identifier: "settings.color.saturation"
+                )
+                spectrumSlider(
+                    title: store.t("settings.color.brightness"),
+                    value: hsbBinding(target, component: .brightness),
+                    colors: brightnessSpectrum(target),
+                    identifier: "settings.color.brightness"
+                )
 
-                Spacer()
+                Spacer(minLength: 0)
             }
             .padding(24)
-            .background(store.settings.backgroundColor.ignoresSafeArea())
+            .background(Color.white.ignoresSafeArea())
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Color.white, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(store.t("settings.color.done")) { pickerTarget = nil }
+                        .foregroundStyle(Color(hex: "#323232") ?? .black)
                 }
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Color.white)
+        .toolbarColorScheme(.light, for: .navigationBar)
+    }
+
+    private var hueSpectrum: [Color] {
+        stride(from: 0.0, through: 1.0, by: 1.0 / 12.0).map {
+            Color(hue: $0, saturation: 1, brightness: 1)
+        }
+    }
+
+    private func currentHSB(_ target: ColorPickerTarget) -> (hue: Double, saturation: Double, brightness: Double) {
+        currentColor(target).hsbComponents
+    }
+
+    private func currentColor(_ target: ColorPickerTarget) -> Color {
+        let hex = target == .background ? store.settings.backgroundHex : store.settings.textHex
+        return Color(hex: hex) ?? .gray
+    }
+
+    private func saturationSpectrum(_ target: ColorPickerTarget) -> [Color] {
+        let hsb = currentHSB(target)
+        return [
+            Color(hue: hsb.hue, saturation: 0, brightness: max(hsb.brightness, 0.15)),
+            Color(hue: hsb.hue, saturation: 1, brightness: max(hsb.brightness, 0.15))
+        ]
+    }
+
+    private func brightnessSpectrum(_ target: ColorPickerTarget) -> [Color] {
+        let hsb = currentHSB(target)
+        return [
+            Color(hue: hsb.hue, saturation: hsb.saturation, brightness: 0),
+            Color(hue: hsb.hue, saturation: max(hsb.saturation, 0.15), brightness: 1)
+        ]
+    }
+
+    private func spectrumSlider(title: String, value: Binding<Double>, colors: [Color], identifier: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.system(size: 14, weight: .medium, design: .rounded))
+                .foregroundStyle(Color(hex: "#323232") ?? .black)
+            SpectrumSlider(value: value, colors: colors)
+                .frame(height: 28)
+                .accessibilityIdentifier(identifier)
+                .accessibilityLabel(title)
+        }
     }
 
     private enum HSBComponent {
@@ -231,14 +296,42 @@ struct SettingsView: View {
         )
     }
 
-    private func colorSlider(_ title: String, value: Binding<Double>, identifier: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
-                .foregroundStyle(store.settings.textColor)
-            Slider(value: value, in: 0...1)
-                .tint(store.settings.textColor)
-                .accessibilityIdentifier(identifier)
+}
+
+/// A slider whose track is the actual color spectrum, so hue, saturation, and brightness stay readable on any app background.
+private struct SpectrumSlider: View {
+    @Binding var value: Double
+    let colors: [Color]
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = max(geo.size.width, 1)
+            let thumb: CGFloat = 26
+            let x = CGFloat(min(max(value, 0), 1)) * (width - thumb)
+
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
+                    .overlay(Capsule().stroke(Color.black.opacity(0.22), lineWidth: 1))
+                    .frame(height: 16)
+                    .padding(.horizontal, thumb / 2)
+
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: thumb, height: thumb)
+                    .overlay(Circle().stroke(Color(hex: "#323232") ?? .black, lineWidth: 2))
+                    .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
+                    .offset(x: x)
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { drag in
+                        let usable = max(width - thumb, 1)
+                        value = min(max(Double((drag.location.x - thumb / 2) / usable), 0), 1)
+                    }
+            )
         }
     }
 }

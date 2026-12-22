@@ -24,6 +24,7 @@ struct JournalView: View {
             }
             .navigationTitle(store.t("tab.journal"))
             .toolbarBackground(store.settings.backgroundColor.opacity(0.95), for: .navigationBar)
+            .toolbarColorScheme(store.settings.backgroundColor.relativeLuminance > 0.45 ? .light : .dark, for: .navigationBar)
         }
     }
 
