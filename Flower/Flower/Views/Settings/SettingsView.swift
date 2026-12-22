@@ -69,7 +69,7 @@ struct SettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .listSectionSpacing(8)
+            .listSectionSpacing(4)
             .contentMargins(.bottom, 108, for: .scrollContent)
             .safeAreaPadding(.bottom, 28)
             .background(ScreenBackgroundView(settings: store.settings))
@@ -86,31 +86,38 @@ struct SettingsView: View {
                 .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundStyle(store.settings.textColor)
 
-            HStack(spacing: 6) {
-                ForEach(BackgroundPattern.allCases) { pattern in
-                    let selected = store.settings.backgroundPattern == pattern
-                    Button {
-                        store.settings.backgroundPattern = pattern
-                    } label: {
-                        Text(store.t(pattern.titleKey))
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .foregroundStyle(selected ? store.settings.backgroundColor : store.settings.textColor)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 7)
-                            .background(
-                                Capsule().fill(selected ? store.settings.textColor : store.settings.textColor.opacity(0.08))
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("settings.pattern.\(pattern.rawValue)")
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
+            VStack(spacing: 6) {
+                patternButtonRow(Array(BackgroundPattern.allCases.prefix(3)))
+                patternButtonRow(Array(BackgroundPattern.allCases.suffix(3)))
             }
         }
         .padding(.vertical, 2)
         .listRowBackground(rowSurface)
+    }
+
+    private func patternButtonRow(_ patterns: [BackgroundPattern]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(patterns) { pattern in
+                let selected = store.settings.backgroundPattern == pattern
+                Button {
+                    store.settings.backgroundPattern = pattern
+                } label: {
+                    Text(store.t(pattern.titleKey))
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(selected ? store.settings.backgroundColor : store.settings.textColor)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(
+                            Capsule().fill(selected ? store.settings.textColor : store.settings.textColor.opacity(0.08))
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.pattern.\(pattern.rawValue)")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
     }
 
     private func colorRow(
@@ -130,7 +137,7 @@ struct SettingsView: View {
                 } label: {
                     Circle()
                         .fill(Color(hex: selection) ?? .gray)
-                        .frame(width: 26, height: 26)
+                        .frame(width: 24, height: 24)
                         .overlay(Circle().stroke(store.settings.textColor.opacity(0.25), lineWidth: 1))
                         .overlay(
                             Image(systemName: "eyedropper")
@@ -143,7 +150,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier(pickerID)
             }
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 32), spacing: 8)], alignment: .leading, spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 30), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(AppSettings.presetHexes, id: \.self) { hex in
                     let selected = AppSettings.hexesMatch(selection, hex)
                     Button {
@@ -151,7 +158,7 @@ struct SettingsView: View {
                     } label: {
                         Circle()
                             .fill(Color(hex: hex) ?? .gray)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 30, height: 30)
                             .overlay(
                                 Circle()
                                     .stroke(store.settings.textColor.opacity(selected ? 0.9 : 0.22), lineWidth: selected ? 2.5 : 1)

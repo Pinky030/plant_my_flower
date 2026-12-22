@@ -200,6 +200,10 @@ enum L10n {
             .traditionalChinese: "間條",
             .english: "Stripes"
         ],
+        "settings.pattern.horizontalStripes": [
+            .traditionalChinese: "橫間",
+            .english: "Horizontal stripes"
+        ],
         "settings.pattern.grid": [
             .traditionalChinese: "格仔",
             .english: "Grid"

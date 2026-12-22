@@ -7,11 +7,7 @@ struct ScreenBackgroundView: View {
     var body: some View {
         ZStack {
             settings.backgroundColor
-            BackgroundPatternOverlay(
-                pattern: settings.backgroundPattern,
-                ink: patternInk,
-                background: settings.backgroundColor
-            )
+            BackgroundPatternOverlay(pattern: settings.backgroundPattern, ink: patternInk)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
@@ -26,18 +22,19 @@ struct ScreenBackgroundView: View {
 struct BackgroundPatternOverlay: View {
     let pattern: BackgroundPattern
     let ink: Color
-    let background: Color
 
     var body: some View {
         Canvas { context, size in
-            let paint = ink.opacity(0.2)
+            let paint = ink.opacity(0.12)
             switch pattern {
             case .none:
                 break
             case .dots:
                 drawDots(in: &context, size: size, paint: paint)
             case .stripes:
-                drawStripes(in: &context, size: size, paint: paint)
+                drawVerticalStripes(in: &context, size: size, paint: paint)
+            case .horizontalStripes:
+                drawHorizontalStripes(in: &context, size: size, paint: paint)
             case .grid:
                 drawGrid(in: &context, size: size, paint: paint)
             case .stars:
@@ -75,13 +72,24 @@ struct BackgroundPatternOverlay: View {
     }
 
     /// Vertical bands: 14pt ink, then 14pt background, repeating every 28pt.
-    private func drawStripes(in context: inout GraphicsContext, size: CGSize, paint: Color) {
+    private func drawVerticalStripes(in context: inout GraphicsContext, size: CGSize, paint: Color) {
         let period: CGFloat = 28
         let band: CGFloat = 14
         var x: CGFloat = 0
         while x < size.width {
             context.fill(Path(CGRect(x: x, y: 0, width: band, height: size.height)), with: .color(paint))
             x += period
+        }
+    }
+
+    /// Horizontal bands from the 30pt CSS tile: 15pt ink, then 15pt background.
+    private func drawHorizontalStripes(in context: inout GraphicsContext, size: CGSize, paint: Color) {
+        let period: CGFloat = 30
+        let band: CGFloat = 15
+        var y: CGFloat = 0
+        while y < size.height {
+            context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: band)), with: .color(paint))
+            y += period
         }
     }
 
@@ -101,58 +109,41 @@ struct BackgroundPatternOverlay: View {
         }
     }
 
-    /// Plus marks from the CSS star reference: 5.6pt crosses on a 70pt grid, masked by the paired radial fades.
+    /// Five-pointed stars on the same sparse 70pt stagger as the previous star marks.
     private func drawStars(in context: inout GraphicsContext, size: CGSize, paint: Color) {
-        let period: CGFloat = 70
-        let thickness: CGFloat = 5.6
-        let half = thickness / 2
-
-        var y = -half
-        while y < size.height + half {
-            context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: thickness)), with: .color(paint))
-            y += period
+        let spacing: CGFloat = 70
+        let radius: CGFloat = 9
+        var row = 0
+        var y: CGFloat = spacing / 2
+        while y < size.height + radius {
+            var x: CGFloat = row.isMultiple(of: 2) ? spacing / 2 : spacing
+            while x < size.width + radius {
+                context.fill(starPath(center: CGPoint(x: x, y: y), radius: radius), with: .color(paint))
+                x += spacing
+            }
+            row += 1
+            y += spacing
         }
-        var x = -half
-        while x < size.width + half {
-            context.fill(Path(CGRect(x: x, y: 0, width: thickness, height: size.height)), with: .color(paint))
-            x += period
-        }
-
-        drawStarMask(in: &context, size: size, origin: .zero)
-        drawStarMask(in: &context, size: size, origin: CGPoint(x: period, y: period))
     }
 
-    private func drawStarMask(in context: inout GraphicsContext, size: CGSize, origin: CGPoint) {
-        let tile: CGFloat = 140
-        let radius = (tile / 2) * CGFloat(2).squareRoot()
-        let gradient = Gradient(stops: [
-            .init(color: .clear, location: 0),
-            .init(color: .clear, location: 0.2),
-            .init(color: background, location: 0.2),
-            .init(color: background, location: 0.8),
-            .init(color: .clear, location: 0.8),
-            .init(color: .clear, location: 1)
-        ])
-
-        var y = origin.y - tile
-        while y < size.height {
-            var x = origin.x - tile
-            while x < size.width {
-                let tileRect = CGRect(x: x, y: y, width: tile, height: tile)
-                var tileContext = context
-                tileContext.clip(to: Path(tileRect))
-                tileContext.fill(
-                    Path(tileRect),
-                    with: .radialGradient(
-                        gradient,
-                        center: CGPoint(x: x + tile / 2, y: y + tile / 2),
-                        startRadius: 0,
-                        endRadius: radius
-                    )
-                )
-                x += tile
+    private func starPath(center: CGPoint, radius: CGFloat) -> Path {
+        var path = Path()
+        let points = 5
+        let inner = radius * 0.42
+        for index in 0..<(points * 2) {
+            let angle = (Double(index) * .pi / Double(points)) - .pi / 2
+            let length = index.isMultiple(of: 2) ? radius : inner
+            let point = CGPoint(
+                x: center.x + CGFloat(cos(angle)) * length,
+                y: center.y + CGFloat(sin(angle)) * length
+            )
+            if index == 0 {
+                path.move(to: point)
+            } else {
+                path.addLine(to: point)
             }
-            y += tile
         }
+        path.closeSubpath()
+        return path
     }
 }

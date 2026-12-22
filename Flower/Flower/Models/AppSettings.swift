@@ -19,6 +19,7 @@ enum BackgroundPattern: String, Codable, CaseIterable, Identifiable {
     case none
     case dots
     case stripes
+    case horizontalStripes
     case grid
     case stars
 
