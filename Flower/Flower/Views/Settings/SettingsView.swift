@@ -8,7 +8,7 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Text(store.t("tab.settings"))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
                     .foregroundStyle(store.settings.textColor)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .listRowBackground(Color.clear)
@@ -19,7 +19,8 @@ struct SettingsView: View {
                     colorRow(
                         title: store.t("settings.background"),
                         selection: store.settings.backgroundHex,
-                        pickerID: "settings.background.picker"
+                        pickerID: "settings.background.picker",
+                        target: .background
                     ) { hex in
                         store.settings.backgroundHex = hex
                     }
@@ -27,17 +28,25 @@ struct SettingsView: View {
                     colorRow(
                         title: store.t("settings.text"),
                         selection: store.settings.textHex,
-                        pickerID: "settings.text.picker"
+                        pickerID: "settings.text.picker",
+                        target: .text
                     ) { hex in
                         store.settings.textHex = hex
+                    }
+
+                    colorRow(
+                        title: store.t("settings.card"),
+                        selection: store.settings.displayedCardHex,
+                        pickerID: "settings.card.picker",
+                        target: .card
+                    ) { hex in
+                        store.settings.setCardHex(hex)
                     }
 
                     patternRow
 
                     Button(store.t("settings.reset")) {
-                        store.settings.backgroundHex = AppSettings.default.backgroundHex
-                        store.settings.textHex = AppSettings.default.textHex
-                        store.settings.backgroundPattern = AppSettings.default.backgroundPattern
+                        store.settings.restoreDefaultAppearance()
                     }
                     .foregroundStyle(store.settings.textColor)
                     .listRowBackground(rowSurface)
@@ -69,7 +78,7 @@ struct SettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .listSectionSpacing(4)
+            .listSectionSpacing(2)
             .contentMargins(.bottom, 108, for: .scrollContent)
             .safeAreaPadding(.bottom, 28)
             .background(ScreenBackgroundView(settings: store.settings))
@@ -81,7 +90,7 @@ struct SettingsView: View {
     }
 
     private var patternRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(store.t("settings.pattern"))
                 .font(.system(size: 15, weight: .medium, design: .rounded))
                 .foregroundStyle(store.settings.textColor)
@@ -91,7 +100,7 @@ struct SettingsView: View {
                 patternButtonRow(Array(BackgroundPattern.allCases.suffix(3)))
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 0)
         .listRowBackground(rowSurface)
     }
 
@@ -124,16 +133,17 @@ struct SettingsView: View {
         title: String,
         selection: String,
         pickerID: String,
+        target: ColorPickerTarget,
         onSelect: @escaping (String) -> Void
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(title)
                     .font(.system(size: 15, weight: .medium, design: .rounded))
                     .foregroundStyle(store.settings.textColor)
                 Spacer()
                 Button {
-                    pickerTarget = pickerID.contains("background") ? .background : .text
+                    pickerTarget = target
                 } label: {
                     Circle()
                         .fill(Color(hex: selection) ?? .gray)
@@ -150,7 +160,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier(pickerID)
             }
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 30), spacing: 6)], alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) {
                 ForEach(AppSettings.presetHexes, id: \.self) { hex in
                     let selected = AppSettings.hexesMatch(selection, hex)
                     Button {
@@ -158,7 +168,7 @@ struct SettingsView: View {
                     } label: {
                         Circle()
                             .fill(Color(hex: hex) ?? .gray)
-                            .frame(width: 30, height: 30)
+                            .frame(width: 26, height: 26)
                             .overlay(
                                 Circle()
                                     .stroke(store.settings.textColor.opacity(selected ? 0.9 : 0.22), lineWidth: selected ? 2.5 : 1)
@@ -170,17 +180,22 @@ struct SettingsView: View {
                 }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 0)
         .listRowBackground(rowSurface)
     }
 
-    /// Cards stay opposite the text color so labels remain readable on light and dark backgrounds.
     private var rowSurface: Color {
-        store.settings.textColor.relativeLuminance > 0.55 ? Color.black.opacity(0.38) : Color.white.opacity(0.82)
+        store.settings.settingsCardFill
     }
 
     private func colorPickerSheet(_ target: ColorPickerTarget) -> some View {
-        let title = target == .background ? store.t("settings.background") : store.t("settings.text")
+        let title: String = {
+            switch target {
+            case .background: return store.t("settings.background")
+            case .text: return store.t("settings.text")
+            case .card: return store.t("settings.card")
+            }
+        }()
         return NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -239,9 +254,27 @@ struct SettingsView: View {
         currentColor(target).hsbComponents
     }
 
+    private func currentHex(_ target: ColorPickerTarget) -> String {
+        switch target {
+        case .background: return store.settings.backgroundHex
+        case .text: return store.settings.textHex
+        case .card: return store.settings.displayedCardHex
+        }
+    }
+
     private func currentColor(_ target: ColorPickerTarget) -> Color {
-        let hex = target == .background ? store.settings.backgroundHex : store.settings.textHex
-        return Color(hex: hex) ?? .gray
+        Color(hex: currentHex(target)) ?? .gray
+    }
+
+    private func setHex(_ hex: String, for target: ColorPickerTarget) {
+        switch target {
+        case .background:
+            store.settings.backgroundHex = hex
+        case .text:
+            store.settings.textHex = hex
+        case .card:
+            store.settings.setCardHex(hex)
+        }
     }
 
     private func saturationSpectrum(_ target: ColorPickerTarget) -> [Color] {
@@ -279,7 +312,7 @@ struct SettingsView: View {
     private func hsbBinding(_ target: ColorPickerTarget, component: HSBComponent) -> Binding<Double> {
         Binding(
             get: {
-                let hex = target == .background ? store.settings.backgroundHex : store.settings.textHex
+                let hex = currentHex(target)
                 let hsb = (Color(hex: hex) ?? .gray).hsbComponents
                 switch component {
                 case .hue: return hsb.hue
@@ -288,7 +321,7 @@ struct SettingsView: View {
                 }
             },
             set: { newValue in
-                let hex = target == .background ? store.settings.backgroundHex : store.settings.textHex
+                let hex = currentHex(target)
                 var hsb = (Color(hex: hex) ?? .gray).hsbComponents
                 switch component {
                 case .hue: hsb.hue = newValue
@@ -296,11 +329,7 @@ struct SettingsView: View {
                 case .brightness: hsb.brightness = newValue
                 }
                 let color = Color(hue: hsb.hue, saturation: hsb.saturation, brightness: hsb.brightness)
-                if target == .background {
-                    store.settings.backgroundHex = color.toHex()
-                } else {
-                    store.settings.textHex = color.toHex()
-                }
+                setHex(color.toHex(), for: target)
             }
         )
     }
@@ -348,6 +377,7 @@ private struct SpectrumSlider: View {
 private enum ColorPickerTarget: String, Identifiable {
     case background
     case text
+    case card
 
     var id: String { rawValue }
 }

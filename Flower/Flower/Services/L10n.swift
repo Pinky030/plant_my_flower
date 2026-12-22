@@ -176,6 +176,10 @@ enum L10n {
             .traditionalChinese: "文字顏色",
             .english: "Text color"
         ],
+        "settings.card": [
+            .traditionalChinese: "卡片顏色",
+            .english: "Card color"
+        ],
         "settings.language": [
             .traditionalChinese: "語言",
             .english: "Language"

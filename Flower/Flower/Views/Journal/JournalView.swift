@@ -85,7 +85,7 @@ struct JournalView: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(store.settings.textColor.opacity(0.05))
+                .fill(store.settings.sectionCardFill)
         )
     }
 }
